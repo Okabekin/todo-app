@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Meine To-Do Liste</title>
+  <style>
+    /* ===== DESIGN (CSS) ===== */
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      padding: 40px;
+    }
+
+    .container {
+      background-color: white;
+      border-radius: 12px;
+      padding: 30px;
+      width: 400px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    .eingabe-bereich {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #4a90e2;
+    }
+
+    button.hinzufuegen {
+      padding: 10px 16px;
+      background-color: #4a90e2;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button.hinzufuegen:hover {
+      background-color: #357abd;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      margin-bottom: 8px;
+      background-color: #f8f9fa;
+      border-radius: 8px;
+      border-left: 4px solid #4a90e2;
+    }
+
+    li.erledigt {
+      border-left-color: #aaa;
+      opacity: 0.6;
+    }
+
+    li.erledigt span {
+      text-decoration: line-through;
+      color: #999;
+    }
+
+    .aufgabe-text {
+      flex: 1;
+      font-size: 16px;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+
+    .loeschen-button {
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      color: #cc4444;
+      padding: 0 4px;
+    }
+
+    .loeschen-button:hover {
+      color: #aa0000;
+    }
+
+    .zaehler {
+      text-align: center;
+      color: #888;
+      font-size: 14px;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== STRUKTUR (HTML) ===== -->
+
+  <div class="container">
+    <h1>Meine To-Do Liste</h1>
+
+    <div class="eingabe-bereich">
+      <input type="text" id="eingabe" placeholder="Neue Aufgabe eingeben..." />
+      <button class="hinzufuegen" onclick="aufgabeHinzufuegen()">+</button>
+    </div>
+
+    <ul id="aufgaben-liste"></ul>
+
+    <p class="zaehler" id="zaehler"></p>
+  </div>
+
+  <!-- ===== LOGIK (JavaScript) ===== -->
+
+  <script>
+    // Hier speichern wir alle Aufgaben
+    let aufgaben = [];
+
+    // Diese Funktion wird aufgerufen, wenn man auf "+" klickt
+    function aufgabeHinzufuegen() {
+      const eingabe = document.getElementById("eingabe");
+      const text = eingabe.value.trim(); // .trim() entfernt Leerzeichen am Anfang/Ende
+
+      // Abbrechen wenn das Textfeld leer ist
+      if (text === "") return;
+
+      // Neue Aufgabe als Objekt erstellen
+      const neueAufgabe = {
+        id: Date.now(),       // einzigartige ID (aktuelle Zeit in Millisekunden)
+        text: text,
+        erledigt: false
+      };
+
+      aufgaben.push(neueAufgabe); // Aufgabe zur Liste hinzufuegen
+      eingabe.value = "";         // Textfeld leeren
+      listeAktualisieren();       // Anzeige aktualisieren
+    }
+
+    // Aufgabe als erledigt/nicht erledigt markieren
+    function aufgabeToggle(id) {
+      const aufgabe = aufgaben.find(a => a.id === id);
+      aufgabe.erledigt = !aufgabe.erledigt; // true wird false, false wird true
+      listeAktualisieren();
+    }
+
+    // Aufgabe loeschen
+    function aufgabeLoeschen(id) {
+      aufgaben = aufgaben.filter(a => a.id !== id); // alle ausser die mit dieser id behalten
+      listeAktualisieren();
+    }
+
+    // Die HTML-Liste neu aufbauen basierend auf dem aufgaben-Array
+    function listeAktualisieren() {
+      const liste = document.getElementById("aufgaben-liste");
+      liste.innerHTML = ""; // Liste erst leeren
+
+      for (const aufgabe of aufgaben) {
+        const li = document.createElement("li");
+        if (aufgabe.erledigt) li.classList.add("erledigt");
+
+        li.innerHTML = `
+          <input type="checkbox" ${aufgabe.erledigt ? "checked" : ""} onchange="aufgabeToggle(${aufgabe.id})">
+          <span class="aufgabe-text">${aufgabe.text}</span>
+          <button class="loeschen-button" onclick="aufgabeLoeschen(${aufgabe.id})">&#x2715;</button>
+        `;
+
+        liste.appendChild(li);
+      }
+
+      // Zaehler aktualisieren
+      const erledigt = aufgaben.filter(a => a.erledigt).length;
+      const gesamt = aufgaben.length;
+      const zaehler = document.getElementById("zaehler");
+      zaehler.textContent = gesamt === 0 ? "" : `${erledigt} von ${gesamt} erledigt`;
+    }
+
+    // Mit Enter-Taste Aufgabe hinzufuegen
+    document.getElementById("eingabe").addEventListener("keydown", function(event) {
+      if (event.key === "Enter") aufgabeHinzufuegen();
+    });
+  </script>
+
+</body>
+</html>
